@@ -51,5 +51,24 @@ def index():
         </html>
     ''')
 
+@app.route('/average_grade')
+def average_grade():
+    if not students:
+        return "No students registered."
+    total_grade = sum(student['grade'] for student in students)
+    average_grade = total_grade / len(students)
+    return f"The average grade is: {average_grade:.2f}"
+
+@app.route('/highest_grade')
+def highest_grade():
+    if not students:
+        return "No students registered."
+    highest_grade = max(student['grade'] for student in students)
+    return f"The highest grade is: {highest_grade}"
+
+@app.route('/count_students')
+def count_students():
+    return f"Number of registered students: {len(students)}"
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
