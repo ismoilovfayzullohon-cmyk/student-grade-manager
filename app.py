@@ -14,7 +14,7 @@ def index():
             grade = int(grade)
             if not (0 <= grade <= 100):
                 return "Invalid grade. Please enter a grade between 0 and 100."
-            students.append({'name': name, 'grade': grade})
+            students.append({'id': len(students) + 1, 'name': name, 'grade': grade})
             return render_template_string('''
                 <html>
                     <head>
@@ -24,13 +24,20 @@ def index():
                         <h1>Student Records</h1>
                         <table>
                             <tr>
+                                <th>ID</th>
                                 <th>Name</th>
                                 <th>Grade</th>
+                                <th>Delete</th>
                             </tr>
                             {% for student in students %}
                             <tr>
+                                <td>{{ student.id }}</td>
                                 <td>{{ student.name }}</td>
                                 <td>{{ student.grade }}</td>
+                                <td><form method="post" action="/delete/{{ student.id }}">
+                                    <input type="hidden" name="id" value="{{ student.id }}">
+                                    <input type="submit" value="Delete">
+                                </form></td>
                             </tr>
                             {% endfor %}
                         </table>
@@ -56,6 +63,12 @@ def index():
             </body>
         </html>
     ''')
+
+@app.route('/delete/<int:id>')
+def delete_student(id):
+    global students
+    students = [student for student in students if student['id'] != id]
+    return redirect('/')
 
 @app.route('/average_grade')
 def average_grade():
