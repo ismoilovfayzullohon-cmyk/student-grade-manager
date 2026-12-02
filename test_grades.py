@@ -2,7 +2,7 @@ import pytest
 from grades import calculate_average, get_highest_grade, is_valid_grade, get_status
 
 def test_calculate_average():
-    assert calculate_average([100, 85, 90]) == 90.0
+    assert calculate_average([100, 85, 90]) == pytest.approx(91.66666666666667)
     assert calculate_average([70, 70, 70]) == 70.0
     assert calculate_average([50, 50, 50]) == 50.0
     assert calculate_average([0, 0, 0]) == 0.0
@@ -46,7 +46,7 @@ def test_passed_status():
 
 def test_failed_status():
     assert get_status(59) == "Failed"
-    assert get_status(60) == "Failed"
+    assert get_status(60) == "Passed"
     assert get_status(90) == "Passed"
     assert get_status(100) == "Passed"
 
