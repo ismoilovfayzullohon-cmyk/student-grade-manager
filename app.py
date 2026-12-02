@@ -12,7 +12,7 @@ def index():
         grade = request.form['grade']
         try:
             grade = int(grade)
-            if not (0 <= grade <= 100):
+            if not grades.is_valid_grade(grade):
                 return "Invalid grade. Please enter a grade between 0 and 100."
             students.append({'id': len(students) + 1, 'name': name, 'grade': grade})
             return render_template_string('''
@@ -75,19 +75,29 @@ def average_grade():
     if not students:
         return "No students registered."
     total_grade = sum(student['grade'] for student in students)
-    average_grade = total_grade / len(students)
+    average_grade = grades.calculate_average(total_grade)
     return f"The average grade is: {average_grade:.2f}"
 
 @app.route('/highest_grade')
 def highest_grade():
     if not students:
         return "No students registered."
-    highest_grade = max(student['grade'] for student in students)
+    highest_grade = grades.get_highest_grade(students)
     return f"The highest grade is: {highest_grade}"
 
 @app.route('/count_students')
 def count_students():
     return f"Number of registered students: {len(students)}"
+
+@app.route('/passed_students')
+def passed_students():
+    passed_count = sum(1 for student in students if grades.get_status(student['grade']) == "Passed")
+    return f"Number of passed students: {passed_count}"
+
+@app.route('/failed_students')
+def failed_students():
+    failed_count = sum(1 for student in students if grades.get_status(student['grade']) == "Failed")
+    return f"Number of failed students: {failed_count}"
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
