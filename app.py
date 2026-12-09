@@ -104,5 +104,10 @@ def failed_students():
 def api_students():
     return jsonify(students)
 
+
+@app.route('/api/students', methods=['GET'])
+def get_students():
+    return jsonify(students)
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
