@@ -1,5 +1,6 @@
 import sys
-from flask import Flask, render_template_string, request, redirect
+from flask import Flask, render_template_string, request, redirect, jsonify
+from grades import calculate_average, get_highest_grade, is_valid_grade, get_status
 
 app = Flask(__name__)
 
@@ -12,7 +13,7 @@ def index():
         grade = request.form['grade']
         try:
             grade = int(grade)
-            if not grades.is_valid_grade(grade):
+            if not is_valid_grade(grade):
                 return "Invalid grade. Please enter a grade between 0 and 100."
             students.append({'id': len(students) + 1, 'name': name, 'grade': grade})
             return render_template_string('''
@@ -75,14 +76,14 @@ def average_grade():
     if not students:
         return "No students registered."
     total_grade = sum(student['grade'] for student in students)
-    average_grade = grades.calculate_average(total_grade)
+    average_grade = calculate_average(total_grade)
     return f"The average grade is: {average_grade:.2f}"
 
 @app.route('/highest_grade')
 def highest_grade():
     if not students:
         return "No students registered."
-    highest_grade = grades.get_highest_grade(students)
+    highest_grade = get_highest_grade(students)
     return f"The highest grade is: {highest_grade}"
 
 @app.route('/count_students')
@@ -91,13 +92,17 @@ def count_students():
 
 @app.route('/passed_students')
 def passed_students():
-    passed_count = sum(1 for student in students if grades.get_status(student['grade']) == "Passed")
+    passed_count = sum(1 for student in students if get_status(student['grade']) == "Passed")
     return f"Number of passed students: {passed_count}"
 
 @app.route('/failed_students')
 def failed_students():
-    failed_count = sum(1 for student in students if grades.get_status(student['grade']) == "Failed")
+    failed_count = sum(1 for student in students if get_status(student['grade']) == "Failed")
     return f"Number of failed students: {failed_count}"
+
+@app.route('/api/students')
+def api_students():
+    return jsonify(students)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
